@@ -13,5 +13,5 @@ COPY . .
 # 暴露服务端口（如你用 Flask/FastAPI）
 EXPOSE 8080
 
-# 启动命令（根据你的启动脚本调整）
+# 启动命令（根据启动脚本调整）
 CMD ["python", "app.py"]
