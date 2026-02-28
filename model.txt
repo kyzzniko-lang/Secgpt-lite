@@ -1,0 +1,3 @@
+在 .gitignore 中忽略 model/ 目录（避免提交大文件）。
+
+在 README.md 中说明：“请将 Qwen 2.5 的模型文件放在 model/ 目录下”。
