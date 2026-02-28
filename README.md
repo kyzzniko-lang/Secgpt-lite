@@ -22,11 +22,11 @@
 
 ## ollama启动示例演示
 ![ollama启动示例演示](image/Snipaste_2026-03-01_00-21-46.png)
-![ollama启动示例演示](image/Snipaste_2026-03-01_00-23-28.png)
+
 
 ##  局域网访问界面演示
 ![局域网访问界面演示](image/Snipaste_2026-03-01_00-27-37.png)
-![局域网访问界面演示](image/Snipaste_2026-03-01_00-28-05.png)
+
 ## Docker启动演示
 ![Docker启动演示](image/Snipaste_2026-03-01_00-28-31.png)
 
