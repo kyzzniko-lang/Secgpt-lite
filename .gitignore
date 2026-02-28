@@ -1,0 +1,63 @@
+# ================================
+# SecGPT-Lite 专属 .gitignore
+# 用于保护敏感数据 & 避免上传大文件
+# ================================
+
+# ❗ 模型文件（禁止上传！体积巨大）
+*.gguf
+*.bin
+*.safetensors
+models/
+model_weights/
+
+# ❗ Ollama 运行时数据
+ollama_data/
+.root/.ollama/
+~/.ollama/
+
+# ❗ WebUI 用户数据、聊天记录、配置
+webui_data/
+volumes/webui/
+open-webui.db
+
+# ❗ 日志与调试信息
+*.log
+logs/
+debug.log
+access.log
+
+# ❗ 敏感配置文件（含密钥、密码等）
+.env
+.env.local
+.env.production
+secrets/
+credentials.json
+api_keys.txt
+
+# ❗ Docker 构建产物和临时文件
+.docker/
+build/
+dist/
+*.tar
+*.zip
+
+# ❗ 系统垃圾文件
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# ❗ IDE 编辑器文件
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# ❗ Python 缓存（如果你后续加脚本）
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+venv/
+env/
