@@ -1,2 +1,99 @@
-# Secgpt-lite
+# Secgpt-lite网络安全ai模型初始项目(后面会有进阶微教和部署rag版本)
+## 作者:应昊泽(福建农林大学网络-工程专业项目)
 基于Qwen 2.5的本地化、容器化调教后的AI安全分析师，可用于局域网使用。
+# SecGPT-Lite: 基于 Qwen2.5 的局域网网络安全 AI 辅助系统
+
+[![Docker](https://img.shields.io/badge/Docker-Deploy-0db7ed?logo=docker)](https://www.docker.com/)
+[![Qwen2.5](https://img.shields.io/badge/Model-Qwen2.5-blue?logo=alibaba)](https://qwenlm.github.io/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
+> **SecGPT-Lite** 是一个专注于网络安全领域的轻量级 AI 模型解决方案。本项目基于 **Qwen2.5** 大模型进行网络安全 Prompt 调优，通过 **Ollama** 在本地运行，并利用 **Docker** 将服务映射至局域网。局域网内的任何用户无需安装复杂环境，即可直接访问并利用该模型进行网络安全学习、代码审计辅助及威胁情报分析。
+
+---
+
+### 🚀 核心特性
+
+- **🧠 专业模型**：基于 **Qwen2.5** 强大的推理能力，针对网络安全场景（如漏洞分析、日志解读、脚本编写）进行了深度 Prompt 调优。
+- **🏠 本地部署**：所有数据处理均在本地进行，确保网络安全学习数据的隐私与安全，无需联网调用第三方 API。
+- **🌐 局域网共享**：通过 Docker 容器化技术，将模型服务暴露在局域网端口，团队成员或学员在内网即可共享使用，降低使用门槛。
+- **⚡ 开箱即用**：仅需一条命令即可完成环境配置与服务启动，无需繁琐的 Python 环境依赖配置。
+
+---
+## ollama启动示例演示
+
+
+
+
+### 🛠️ 技术栈
+
+- **Model**：[Qwen2.5](https://qwenlm.github.io/) (经过网络安全 Prompt 调优)
+- **Runtime**：[Ollama](https://ollama.com/) (用于本地加载和运行 GGUF 格式模型)
+- **Deployment**：[Docker](https://www.docker.com/) & Docker Compose (容器化封装)
+- **Framework**：Flask (轻量级 Web API 接口)
+
+---
+
+### 🚀 快速开始
+
+## 1. 环境准备
+确保你的服务器或本地机器已安装：
+- [Docker](https://docs.docker.com/engine/install/)
+- [Docker Compose](https://docs.docker.com/compose/install/)
+
+## 2. 克隆项目
+```bash
+git clone https://github.com/.../secgpt-lite.git
+cd secgpt-lite
+
+注意：首次运行会自动从 Ollama 拉取 Qwen2.5 模型，可能需要较长时间，请保持网络畅通。
+```
+
+## 3. 启动服务
+
+后台启动 Docker 容器
+docker-compose up -d
+
+
+
+
+## 4. 访问服务
+
+服务启动后，局域网内的用户可以通过以下方式访问：
+API 接口：http://<你的服务器IP>:5000/api/predict
+Web 控制台：http://<你的服务器IP>:3000 (如果有 WebUI)
+### 📸 运行效果示例
+模型加载状态
+启动后，Docker 日志中应显示 Ollama 成功加载 Qwen2.5 模型：
+```bash
+ollama_1   | 2026-xx-xx ... loading model: qwen2.5:latest
+```
+
+## 5. 局域网访问界面 
+
+
+
+
+
+## 🛡️ 安全与隐私
+数据不出网：所有模型推理过程均在局域网内部服务器完成，敏感学习数据不会上传至公网。
+权限控制：建议在生产环境中配合 Nginx 或防火墙配置访问白名单，仅允许特定 IP 段访问。
+
+## 📝 模型调优说明
+本项目对 Qwen2.5 进行了针对性的 Prompt Engineering（提示词工程）优化，使其在以下网络安全子领域表现更佳：
+恶意代码静态分析
+网络协议报文解读
+渗透测试思路辅助
+安全报告撰写
+
+## 🛠️ 常见问题
+### 问：启动时提示端口被占用怎么办？
+答：请检查 docker-compose.yml 文件中的端口映射，或者停止占用 3000/5000 端口的其他服务。
+### 问：模型加载速度很慢？
+答：首次加载需要从远程仓库下载模型文件，请确保服务器网络通畅，或者尝试在国内镜像源加速。
+
+## 📝 License
+本项目采用 apache 2.0 License 开源
+
+
+## 🤝 贡献
+欢迎提交 Issue 或 Pull Request 来帮助完善 SecGPT-Lite！
