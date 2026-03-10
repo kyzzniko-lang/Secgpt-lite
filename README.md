@@ -1,5 +1,5 @@
-# Secgpt-lite网络安全ai模型初始项目(后面会有进阶微教和部署rag版本)
-## 作者:应昊泽(福建农林大学网络-工程专业项目)
+# Secgpt-lite_v1.0.0网络安全ai模型初始项目(后面版本会有进阶微教和部署rag版本)
+## 作者:kyzz(福建农林大学网络-工程专业项目)
 基于Qwen 2.5的本地化、容器化调教后的AI安全分析师，可用于局域网使用。
 # SecGPT-Lite: 基于 Qwen2.5 的局域网网络安全 AI 辅助系统
 
@@ -22,22 +22,22 @@
 
 ## ollama启动示例演示
 <br><br>
-![ollama启动示例演示](image/Snipaste_2026-03-01_00-21-46.png)
+![ollama启动示例演示](assets/screenshots/Snipaste_2026-03-01_00-21-46.png)
 <br><br>
 <br><br>
 ##  局域网webui访问界面演示
 <br><br>
-![局域网访问界面演示](image/Snipaste_2026-03-01_00-27-37.png)
+![局域网访问界面演示](assets/screenshots/Snipaste_2026-03-01_00-27-37.png)
 <br><br>
 <br><br>
 ## Docker启动演示
 <br><br>
-![Docker启动演示](image/Snipaste_2026-03-01_00-28-31.png)
+![Docker启动演示](assets/screenshots/Snipaste_2026-03-01_00-28-31.png)
 <br><br>
 <br><br>
 ## 联网搜索能力演示
 <br><br>
-![联网搜索能力演示](image/Snipaste_2026-03-01_00-44-59.png)
+![联网搜索能力演示](assets/screenshots/Snipaste_2026-03-01_00-44-59.png)
 <br><br>
 <br><br>
 ### 🛠️ 技术栈
