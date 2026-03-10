@@ -56,3 +56,6 @@ __pycache__/
 .Python
 venv/
 env/
+# --- 本地数据文件（严禁上传）---
+data/*
+!data/.gitkeep
