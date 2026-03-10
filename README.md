@@ -2,10 +2,22 @@
 ## 作者:kyzz(福建农林大学网络-工程专业项目)
 基于Qwen 2.5的本地化、容器化调教后的AI安全分析师，可用于局域网使用。
 # SecGPT-Lite: 基于 Qwen2.5 的局域网网络安全 AI 辅助系统
+### ⚠️ 项目状态：早期开发阶段 (Early Alpha)
+>
+> **本项目目前处于 v1.0.0 初始基线版本，架构已搭建完成，但部分功能模块尚在填充中。**
+>
+> -  **极简核心**：目前仅包含最核心的 Docker 部署框架与基础 Prompt 模板，代码结构清晰，适合二次开发。
+> - 📂 **预留接口**：部分目录（如 `scripts/`, `configs/` 中的高级配置）目前为空或仅含示例，旨在为 v2.0 (RAG知识库)、v3.0 (多模态) 预留扩展空间。
+> - 🛠️ **适合人群**：适合希望从零构建私有化安全 AI 的开发者、需要快速搭建基线环境的研究人员。
+> - 🚧 **持续更新**：我们正在快速迭代中，欢迎 Star 关注后续的功能填充与完善！
+
 
 [![Docker](https://img.shields.io/badge/Docker-Deploy-0db7ed?logo=docker)](https://www.docker.com/)<br><br>
 [![Qwen2.5](https://img.shields.io/badge/Model-Qwen2.5-blue?logo=alibaba)](https://qwenlm.github.io/)<br><br>
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)<br><br>
+
+
+
 
 > **SecGPT-Lite** 是一个专注于网络安全领域的轻量级 AI 模型解决方案。本项目基于 **Qwen2.5** 大模型进行网络安全 Prompt 调优，通过 **Ollama** 在本地运行，并利用 **Docker** 将服务映射至局域网。局域网内的任何用户无需安装复杂环境，即可直接访问并利用该模型进行网络安全学习、代码审计辅助及威胁情报分析。
 
@@ -62,6 +74,8 @@ git clone https://github.com/.../secgpt-lite.git
 cd secgpt-lite
 
 注意：首次运行会自动从 Ollama 拉取 Qwen2.5 模型，可能需要较长时间，请保持网络畅通。
+因为模型文件太大不能放 GitHub，你可以在 Release 描述里加一行：
+📥 模型下载：点击下载 qwen2.5-security.gguf → 放入 models/ 目录后启动
 ```
 <br><br>
 ## 3. 启动服务
