@@ -13,9 +13,18 @@
 
 > 🖥️ **在线 Demo**(129 题离线 Arena + 数据看板 + v1→v2.5 演进):https://116.62.222.192/showcase/projects/secgpt/
 
+## 🧭 版本导航
+
+| 版本 | 内容 | 状态 |
+|------|------|------|
+| v1.0 | Ollama + Docker 局域网基线(见下方「v1 基线」章节) | 历史,代码保留 |
+| v1.5 | QLoRA + BM25 RAG 首次微调(失败但有价值) | 历史 |
+| v2.0 | Qwen3.8-27B LoRA 领域微调(本项目主体) | 完成 |
+| **v2.5** | **vLLM + FP8 生产化,即 [Release v2.5](https://github.com/kyzzniko-lang/Secgpt-lite/releases/tag/v2.5)** | **当前版本** |
+
 ---
 
-## 📊 核心结果
+## 📊 核心结果(v2 微调,83 题专家逐题盲审)
 
 | 评测类别 | 题数 | 基线 | 微调版 | 结论 |
 |---------|------|------|--------|------|
@@ -62,20 +71,21 @@
 1. **防泄漏的评测设计**:B 类题目出自未参与训练的 holdout 文档——测的是"学会知识"而不是"背过题目";
 2. **评测方法论的深度**:四轮度量修正(静默失效 → 评分过严 → 长度偏置 → 公式回退),每轮都有根因分析与修复([踩坑实录](docs/FINETUNE_JOURNEY.md) 第五节、第十章);
 3. **真实工程约束下的完成度**:断网国产卡环境(22 坑)+ CUDA 生产化迁移(6 坑),**28 个工程坑全部有解且记录在案**,全流程可复现([踩坑实录](docs/FINETUNE_JOURNEY.md)、[环境重建手册](docs/SCNET_ENV_REBUILD.md));
-4. **Agent 级服务可用性**:推理服务扛得住 opencode 等 coding agent 的真实折腾(工具调用、长上下文、取消中止)。
+4. **Agent 级服务可用性**:推理服务扛得住 opencode 等 coding agent 的真实折腾(工具调用、长上下文、取消中止);
+5. **完整的版本演进**:从 v1 的 Docker 局域网原型到 v2.5 生产化,每一步的架构与教训都在仓库里。
 
 ---
 
 ## 🚀 快速开始
 
-### 微调产物
+### 模型下载(v2 产物)
 
-| 产物 | 说明 |
+| 文件 | 说明 |
 |------|------|
 | LoRA adapter(934MB) | **[ModelScope 在线下载](https://modelscope.cn/models/kyzz666/SecGPT-Lite-v2.5-LoRA)**,含 README/合并脚本/防呆校验;基座 `Qwen/Qwen3.8-27B` |
 | 合并脚本 | `merge_lora.py`(含 adapter 静默失效防呆校验) |
 
-### 复现训练(LLaMA-Factory)
+### 复现训练 v2.0(LLaMA-Factory)
 
 ```bash
 # 数据: data/train_clean.json (2667 条) + data/dataset_info.json
@@ -91,24 +101,6 @@ python server_openai.py --model <merged_model_path> --model_id qwen3.8-27b-sec -
 
 # v2.5 生产化(vLLM + FP8,~48 tok/s,工具调用/思考分离)
 bash scripts/start_vllm.sh   # FP8 量化见 scripts/quant_fp8.py
-```
-
----
-
-## 📁 项目结构
-
-```
-├── data/                  # 训练数据、83 题评测集、dataset_info
-├── configs/               # 训练 yaml(8B 对照组 / 27B 主力)
-├── docs/
-│   ├── FINAL_EVAL_REPORT.md    # 专家评审报告(逐题 36 题评分表)
-│   ├── FINETUNE_JOURNEY.md     # 40 小时全记录 + 28 坑踩坑实录
-│   ├── SCNET_ENV_REBUILD.md    # 国产卡断网环境重建手册
-│   └── technical_report.md     # 技术报告
-├── server_openai.py       # OpenAI 兼容中转站(流式/思考/工具调用)
-├── run_eval.py            # 评测脚本
-├── merge_lora.py          # adapter 合并(带防呆校验)
-└── rag/                   # v1 遗留:BM25 知识库(63,520 条)
 ```
 
 ---
@@ -129,21 +121,66 @@ bash scripts/start_vllm.sh   # FP8 量化见 scripts/quant_fp8.py
 
 ---
 
-## 🛡️ 数据与合规
+## 📁 项目结构
 
-- 训练知识源:[PeiQi-WIKI-Book](https://github.com/PeiQi-WIKI-Book)(公开中文漏洞文库),合成数据仅用于安全研究与防御目的;
-- holdout 设计与归一化包含匹配泄漏检查(0 命中);
-- 微调版在安全场景的四种基线失败模式(虚构代码/否认漏洞/过度拒答/泛化拖延)见评审报告第四节。
+```
+├── data/                  # 训练数据、83 题评测集、dataset_info
+├── configs/               # 训练 yaml(8B 对照组 / 27B 主力)
+├── docs/
+│   ├── FINAL_EVAL_REPORT.md    # 专家评审报告(逐题 36 题评分表)
+│   ├── FINETUNE_JOURNEY.md     # 40 小时全记录 + 28 坑踩坑实录
+│   ├── SCNET_ENV_REBUILD.md    # 国产卡断网环境重建手册
+│   └── technical_report.md     # 技术报告
+├── server_openai.py       # OpenAI 兼容中转站(流式/思考/工具调用)
+├── run_eval.py            # 评测脚本
+├── merge_lora.py          # adapter 合并(带防呆校验)
+├── docker/ & docker-compose.yml   # v1 遗留:Ollama + WebUI 容器编排
+└── rag/                   # v1.5 遗留:BM25 知识库(63,520 条)
+```
+
+---
+
+## 🏠 v1 基线:局域网安全 AI(Ollama + Docker,历史保留)
+
+> **2026-03 的起点**:基于 Qwen2.5 的 Prompt 工程,通过 Ollama 本地加载 GGUF、Docker Compose 映射到局域网——团队成员零依赖即可使用。它的实验结论("纯提示工程无法注入领域知识")直接催生了 v2 的微调路线。代码完整保留在本仓库。
+
+**技术栈**:Qwen2.5 + [Ollama](https://ollama.com/)(GGUF 运行时)+ Docker Compose + Flask API + Open WebUI
+
+**快速启动**:
+
+```bash
+docker compose up -d
+# Web 控制台: http://<你的IP>:3000 · API: http://<你的IP>:5000/api/predict
+# GGUF 模型文件(qwen2.5-security.gguf)见 v1 Release: secgptlite_v1
+```
+
+| Ollama 启动 | 局域网 WebUI |
+|:---:|:---:|
+| ![ollama 启动](assets/screenshots/Snipaste_2026-03-01_00-21-46.png) | ![局域网 WebUI](assets/screenshots/Snipaste_2026-03-01_00-27-37.png) |
+
+| Docker 启动 | 联网搜索 |
+|:---:|:---:|
+| ![Docker 启动](assets/screenshots/Snipaste_2026-03-01_00-28-31.png) | ![联网搜索](assets/screenshots/Snipaste_2026-03-01_00-44-59.png) |
+
+**核心特性**:数据不出网(全本地推理,敏感内容不上传)、局域网共享、一条命令启动;Prompt 调优覆盖恶意代码静态分析、协议报文解读、渗透测试思路辅助、安全报告撰写四个子场景。
 
 ---
 
 ## 🗺️ 项目演进
 
-- **v1.0**(2026-03):Prompt Engineering 原型
+- **v1.0**(2026-03):Prompt Engineering + Ollama/Docker 局域网原型(见上方 v1 基线)
 - **v1.5**(2026-06):Qwen2.5-3B + QLoRA + BM25 RAG(本地 RTX 4060,14 小时)——结论:浅层数据 + 短 cutoff 微调无效(32/35 持平),这段"失败"直接定义了 v2 的设计
 - **v2.0**(2026-08):Qwen3.8-27B + 深度数据工程 + 防泄漏评测——B 类 +83%
 - **v2.5**(2026-08,**当前版本,即 [Release v2.5](https://github.com/kyzzniko-lang/Secgpt-lite/releases/tag/v2.5)**):CUDA 生产化迁移——vLLM + FP8 量化(52GB→28GB,速度 +60%,256K 上下文)、张量级合并校验 + 三引擎对照评测(±2% 无损)、+46 题评测扩充、静态演示站上线、LoRA adapter 发布 ModelScope
 - **v3.0**(规划):RAG vs 微调对比实验、多评审人一致性(κ)、AWQ/GPTQ 量化对比、强模型横向对比
+
+---
+
+## 🛡️ 数据与合规
+
+- 训练知识源:[PeiQi-WIKI-Book](https://github.com/PeiQi-WIKI-Book)(公开中文漏洞文库),合成数据仅用于安全研究与防御目的;
+- holdout 设计与归一化包含匹配泄漏检查(0 命中);
+- 微调版在安全场景的四种基线失败模式(虚构代码/否认漏洞/过度拒答/泛化拖延)见评审报告第四节。
 
 ---
 
