@@ -7,8 +7,11 @@
 [![Method](https://img.shields.io/badge/方法-LoRA%20r%3D32-green)]()
 [![Eval](https://img.shields.io/badge/专家盲审-8.08%2F10%20(%2B22%25)-orange)](docs/FINAL_EVAL_REPORT.md)
 [![License](https://img.shields.io/badge/License-Apache%202.0-green.svg)](LICENSE)
+[![Release](https://img.shields.io/badge/Release-v2.5-blue)](https://github.com/kyzzniko-lang/Secgpt-lite/releases/tag/v2.5)
 
 > **一句话**:在**免费国产算力**(超算互联网 2×海光 DCU,断网环境)上,40 小时完成数据合成 → 27B LoRA 微调 → 防泄漏评测 → Agent 级推理服务,让模型掌握通用预训练语料中**不存在的**中文漏洞库知识(B 类得分 4.2 → 7.7,+83%)。
+
+> 🖥️ **在线 Demo**(129 题离线 Arena + 数据看板 + v1→v2.5 演进):https://116.62.222.192/showcase/projects/secgpt/
 
 ---
 
@@ -48,8 +51,9 @@
 │          2×海光 DCU 64GB,DDP,309 步 / 4h12m,loss 0.50→0.42   │
 │ 评测     83 题三分类,B 类出自 holdout;三轮度量修正后定稿       │
 │          专家逐题盲审 10 分制;自动评分与专家分分歧有归因分析    │
-│ 服务     OpenAI 兼容中转站:流式 SSE / 思考模式分离 /          │
-│          双格式工具调用解析(Qwen3 JSON + Qwen3.5/3.8 XML)     │
+│ 服务     v2.0 手写 OpenAI 兼容中转站:流式 SSE / 思考模式分离  │
+│          / 双格式工具调用(Qwen3 JSON + Qwen3.5/3.8 XML)       │
+│          v2.5 vLLM + FP8 量化:52GB→28GB,~48 tok/s,256K 上下文 │
 └──────────────────────────────────────────────────────────────┘
 ```
 
@@ -57,7 +61,7 @@
 
 1. **防泄漏的评测设计**:B 类题目出自未参与训练的 holdout 文档——测的是"学会知识"而不是"背过题目";
 2. **评测方法论的深度**:三轮度量修正(静默失效 → 评分过严 → 长度偏置),每轮都有根因分析与修复([踩坑实录](docs/FINETUNE_JOURNEY.md) 第五节);
-3. **真实工程约束下的完成度**:断网国产卡环境,22 个工程坑全部有解且记录在案,全流程可复现([环境重建手册](docs/SCNET_ENV_REBUILD.md));
+3. **真实工程约束下的完成度**:断网国产卡环境(22 坑)+ CUDA 生产化迁移(6 坑),**28 个工程坑全部有解且记录在案**,全流程可复现([踩坑实录](docs/FINETUNE_JOURNEY.md)、[环境重建手册](docs/SCNET_ENV_REBUILD.md));
 4. **Agent 级服务可用性**:推理服务扛得住 opencode 等 coding agent 的真实折腾(工具调用、长上下文、取消中止)。
 
 ---
@@ -81,8 +85,12 @@ llamafactory-cli train qwen38_27b_lora.yaml   # 配置见 configs/
 ### 部署服务(OpenAI 兼容)
 
 ```bash
+# v2.0 原生中转站(transformers 直推)
 python server_openai.py --model <merged_model_path> --model_id qwen3.8-27b-sec --port 8801
 # 端点: /v1/chat/completions(支持 stream / tools / enable_thinking)
+
+# v2.5 生产化(vLLM + FP8,~48 tok/s,工具调用/思考分离)
+bash scripts/start_vllm.sh   # FP8 量化见 scripts/quant_fp8.py
 ```
 
 ---
@@ -94,7 +102,7 @@ python server_openai.py --model <merged_model_path> --model_id qwen3.8-27b-sec -
 ├── configs/               # 训练 yaml(8B 对照组 / 27B 主力)
 ├── docs/
 │   ├── FINAL_EVAL_REPORT.md    # 专家评审报告(逐题 36 题评分表)
-│   ├── FINETUNE_JOURNEY.md     # 40 小时全记录 + 22 坑踩坑实录
+│   ├── FINETUNE_JOURNEY.md     # 40 小时全记录 + 28 坑踩坑实录
 │   ├── SCNET_ENV_REBUILD.md    # 国产卡断网环境重建手册
 │   └── technical_report.md     # 技术报告
 ├── server_openai.py       # OpenAI 兼容中转站(流式/思考/工具调用)
@@ -130,8 +138,9 @@ python server_openai.py --model <merged_model_path> --model_id qwen3.8-27b-sec -
 
 - **v1.0**(2026-03):Prompt Engineering 原型
 - **v1.5**(2026-06):Qwen2.5-3B + QLoRA + BM25 RAG(本地 RTX 4060,14 小时)——结论:浅层数据 + 短 cutoff 微调无效(32/35 持平),这段"失败"直接定义了 v2 的设计
-- **v2.0**(2026-08):Qwen3.8-27B + 深度数据工程 + 防泄漏评测(本文档)——B 类 +83%
-- **v3.0**(规划):RAG vs 微调对比实验、多评审人一致性(κ)、AWQ 量化部署、强模型横向对比
+- **v2.0**(2026-08):Qwen3.8-27B + 深度数据工程 + 防泄漏评测——B 类 +83%
+- **v2.5**(2026-08,**当前版本,即 [Release v2.5](https://github.com/kyzzniko-lang/Secgpt-lite/releases/tag/v2.5)**):CUDA 生产化迁移——vLLM + FP8 量化(52GB→28GB,速度 +60%,256K 上下文)、张量级合并校验 + 三引擎对照评测(±2% 无损)、+46 题评测扩充、静态演示站上线、LoRA adapter 发布 ModelScope
+- **v3.0**(规划):RAG vs 微调对比实验、多评审人一致性(κ)、AWQ/GPTQ 量化对比、强模型横向对比
 
 ---
 
