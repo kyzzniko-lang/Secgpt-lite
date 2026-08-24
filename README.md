@@ -1,6 +1,6 @@
 # SecGPT-Lite — 面向中文漏洞知识增强的领域大模型微调与评测
 
-## 作者:应昊泽(福建农林大学 网络工程专业)
+## 作者:kyzz(福建农林大学 网络工程专业)
 
 [![Model](https://img.shields.io/badge/模型-Qwen3.8--27B-blue)](https://modelscope.cn/models/Qwen/Qwen3.8-27B)
 [![Adapter](https://img.shields.io/badge/LoRA适配器-ModelScope%20下载-9c27b0)](https://modelscope.cn/models/kyzz666/SecGPT-Lite-v2-LoRA)
