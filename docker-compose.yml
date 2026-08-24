@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  secgpt-lite:
+    build: .
+    container_name: secgpt-lite
+    ports:
+      - "7860:7860"  # Web UI
+      - "8000:8000"  # API
+    volumes:
+      # 模型文件 (只读)
+      - /root/cybersecurity-finetune/models:/root/cybersecurity-finetune/models:ro
+      - /root/cybersecurity-finetune/output:/root/cybersecurity-finetune/output:ro
+      # 数据文件 (只读)
+      - /root/cybersecurity-finetune/data:/root/cybersecurity-finetune/data:ro
+    environment:
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+    # GPU 支持 (如果有 NVIDIA GPU)
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+  # Cloudflare Tunnel (可选)
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: secgpt-tunnel
+    command: tunnel run
+    environment:
+      - TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN}
+    restart: unless-stopped
+    depends_on:
+      - secgpt-lite

@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecGPT-Lite</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            background: #ffffff;
+        }
+
+        .app {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* 侧边栏 */
+        .sidebar {
+            width: 260px;
+            background: #1a1a2e;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .sidebar-header {
+            padding: 16px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #7C3AED, #A78BFA);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            color: white;
+        }
+
+        .logo-text {
+            font-size: 16px;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .new-chat {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: calc(100% - 32px);
+            margin: 16px;
+            padding: 10px 14px;
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .new-chat:hover {
+            background: rgba(255,255,255,0.08);
+            border-color: rgba(255,255,255,0.25);
+        }
+
+        .history {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px;
+        }
+
+        .history-item {
+            padding: 10px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            color: rgba(255,255,255,0.6);
+            transition: all 0.2s;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .history-item:hover {
+            background: rgba(255,255,255,0.08);
+            color: #fff;
+        }
+
+        .history-item.active {
+            background: rgba(255,255,255,0.12);
+            color: #fff;
+        }
+
+        .sidebar-footer {
+            padding: 16px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            font-size: 12px;
+            color: rgba(255,255,255,0.3);
+            text-align: center;
+        }
+
+        /* 主区域 */
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .topbar {
+            height: 50px;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .model-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .model-tag {
+            font-size: 11px;
+            padding: 2px 8px;
+            background: #f3f0ff;
+            color: #7C3AED;
+            border-radius: 12px;
+            margin-left: 10px;
+        }
+
+        /* 聊天区 */
+        .chat-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0;
+        }
+
+        .chat-box {
+            max-width: 768px;
+            margin: 0 auto;
+            padding: 24px 20px;
+        }
+
+        /* 欢迎 */
+        .welcome {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            padding: 40px 20px;
+        }
+
+        .welcome-icon {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #7C3AED, #A78BFA);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        .welcome h1 {
+            font-size: 26px;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 6px;
+        }
+
+        .welcome p {
+            font-size: 15px;
+            color: #6b7280;
+            margin-bottom: 36px;
+        }
+
+        .examples {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            width: 100%;
+            max-width: 580px;
+        }
+
+        .example {
+            padding: 14px 16px;
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 13px;
+            color: #374151;
+            line-height: 1.5;
+            transition: all 0.2s;
+        }
+
+        .example:hover {
+            background: #f3f0ff;
+            border-color: #A78BFA;
+        }
+
+        /* 消息 */
+        .msg {
+            display: flex;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .msg.user { justify-content: flex-end; }
+
+        .avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .avatar.ai {
+            background: linear-gradient(135deg, #7C3AED, #A78BFA);
+            color: white;
+        }
+
+        .avatar.human {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .bubble {
+            max-width: 72%;
+            font-size: 14px;
+            line-height: 1.7;
+            color: #1f2937;
+        }
+
+        .bubble p { margin-bottom: 10px; }
+        .bubble p:last-child { margin-bottom: 0; }
+
+        .bubble code {
+            background: #f3f4f6;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-family: 'SF Mono', Consolas, monospace;
+        }
+
+        .bubble pre {
+            background: #1e1e2e;
+            color: #cdd6f4;
+            padding: 14px 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 10px 0;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .bubble pre code {
+            background: none;
+            padding: 0;
+            color: inherit;
+        }
+
+        /* 输入区 */
+        .input-area {
+            padding: 12px 20px 20px;
+        }
+
+        .input-wrap {
+            max-width: 768px;
+            margin: 0 auto;
+        }
+
+        .input-box {
+            display: flex;
+            align-items: flex-end;
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            padding: 10px 14px;
+            transition: all 0.2s;
+        }
+
+        .input-box:focus-within {
+            border-color: #7C3AED;
+            box-shadow: 0 0 0 3px rgba(124,58,237,0.08);
+            background: #fff;
+        }
+
+        .input-box textarea {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 14px;
+            line-height: 1.5;
+            resize: none;
+            background: transparent;
+            font-family: inherit;
+            max-height: 180px;
+            min-height: 24px;
+        }
+
+        .send {
+            width: 34px;
+            height: 34px;
+            background: #7C3AED;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 8px;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+
+        .send:hover { background: #6D28D9; }
+        .send:disabled { background: #d1d5db; cursor: not-allowed; }
+
+        .send svg {
+            width: 16px;
+            height: 16px;
+            color: white;
+        }
+
+        .hint {
+            text-align: center;
+            font-size: 12px;
+            color: #9ca3af;
+            margin-top: 8px;
+        }
+
+        /* 滚动条 */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
+
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .examples { grid-template-columns: 1fr; }
+            .bubble { max-width: 88%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon">S</div>
+                    <div class="logo-text">SecGPT-Lite</div>
+                </div>
+            </div>
+            <button class="new-chat" onclick="newChat()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                新建对话
+            </button>
+            <div class="history" id="historyList"></div>
+            <div class="sidebar-footer">SecGPT-Lite v2.5</div>
+        </div>
+
+        <div class="main">
+            <div class="topbar">
+                <span class="model-name">SecGPT-Lite</span>
+                <span class="model-tag">Qwen2.5-3B + QLoRA</span>
+            </div>
+
+            <div class="chat-area" id="chatArea">
+                <div class="welcome" id="welcome">
+                    <div class="welcome-icon">S</div>
+                    <h1>SecGPT-Lite</h1>
+                    <p>网络安全智能分析平台</p>
+                    <div class="examples">
+                        <div class="example" onclick="ask('什么是SQL注入攻击？如何防御？')">什么是SQL注入攻击？如何防御？</div>
+                        <div class="example" onclick="ask('XSS跨站脚本攻击的原理是什么？')">XSS跨站脚本攻击的原理是什么？</div>
+                        <div class="example" onclick="ask('Nmap扫描工具有哪些主要功能？')">Nmap扫描工具有哪些主要功能？</div>
+                        <div class="example" onclick="ask('如何配置iptables防火墙？')">如何配置iptables防火墙？</div>
+                    </div>
+                </div>
+                <div class="chat-box" id="chatBox" style="display:none"></div>
+            </div>
+
+            <div class="input-area">
+                <div class="input-wrap">
+                    <div class="input-box">
+                        <textarea id="input" placeholder="输入您的问题..." rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();send()}"></textarea>
+                        <button class="send" id="sendBtn" onclick="send()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                        </button>
+                    </div>
+                    <div class="hint">SecGPT-Lite 可能会犯错，请核实重要信息</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API = 'http://localhost:8000/v1/chat/completions';
+        let history = [];
+        let conversations = [];
+        let currentConv = -1;
+        let loading = false;
+
+        function newChat() {
+            // 只有当前对话未保存时才保存
+            if (history.length > 0 && currentConv === -1) {
+                const title = history[0].content.substring(0, 20) + '...';
+                conversations.unshift({ title, history: [...history] });
+            }
+            history = [];
+            currentConv = -1;
+            document.getElementById('chatBox').innerHTML = '';
+            document.getElementById('chatBox').style.display = 'none';
+            document.getElementById('welcome').style.display = 'flex';
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const list = document.getElementById('historyList');
+            list.innerHTML = conversations.map((c, i) =>
+                `<div class="history-item ${i === currentConv ? 'active' : ''}" onclick="loadConv(${i})">${c.title}</div>`
+            ).join('');
+        }
+
+        function loadConv(i) {
+            // 直接切换，不保存当前对话
+            currentConv = i;
+            history = [...conversations[i].history];
+            document.getElementById('welcome').style.display = 'none';
+            document.getElementById('chatBox').style.display = 'block';
+            document.getElementById('chatBox').innerHTML = '';
+            history.forEach(m => addBubble(m.role === 'user' ? 'human' : 'ai', m.content));
+            renderHistory();
+        }
+
+        function ask(text) {
+            document.getElementById('input').value = text;
+            send();
+        }
+
+        async function send() {
+            const input = document.getElementById('input');
+            const text = input.value.trim();
+            if (!text || loading) return;
+
+            document.getElementById('welcome').style.display = 'none';
+            document.getElementById('chatBox').style.display = 'block';
+
+            addBubble('human', text);
+            input.value = '';
+            input.style.height = 'auto';
+
+            loading = true;
+            document.getElementById('sendBtn').disabled = true;
+            const loadId = addLoading();
+
+            try {
+                const res = await fetch(API, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        model: 'secgpt-lite',
+                        messages: history.map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.content })).concat([{ role: 'user', content: text }]),
+                        temperature: 0.7,
+                        max_tokens: 1024
+                    })
+                });
+
+                const data = await res.json();
+                const answer = data.choices[0].message.content;
+
+                removeLoading(loadId);
+                addBubble('ai', answer);
+
+                history.push({ role: 'user', content: text });
+                history.push({ role: 'assistant', content: answer });
+
+                if (currentConv === -1) {
+                    // 新对话，添加到列表
+                    const title = text.substring(0, 20) + (text.length > 20 ? '...' : '');
+                    conversations.unshift({ title, history: [...history] });
+                    currentConv = 0;
+                } else {
+                    // 已有对话，更新
+                    conversations[currentConv].history = [...history];
+                }
+                renderHistory();
+            } catch (e) {
+                removeLoading(loadId);
+                addBubble('ai', '请求出错：' + e.message);
+            }
+
+            loading = false;
+            document.getElementById('sendBtn').disabled = false;
+        }
+
+        function escapeHtml(text) {
+            return text
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function addBubble(type, content) {
+            const box = document.getElementById('chatBox');
+            const avatar = type === 'ai' ? 'S' : 'U';
+
+            // 先提取代码块
+            let parts = [];
+            let remaining = content;
+            const codeRegex = /```(\w*)\n?([\s\S]*?)```/g;
+            let match;
+            let lastIndex = 0;
+
+            while ((match = codeRegex.exec(content)) !== null) {
+                // 代码块前的文本
+                if (match.index > lastIndex) {
+                    parts.push({ type: 'text', content: content.slice(lastIndex, match.index) });
+                }
+                // 代码块
+                parts.push({ type: 'code', content: match[2].trim() });
+                lastIndex = match.index + match[0].length;
+            }
+            // 剩余文本
+            if (lastIndex < content.length) {
+                parts.push({ type: 'text', content: content.slice(lastIndex) });
+            }
+
+            // 如果没有代码块
+            if (parts.length === 0) {
+                parts.push({ type: 'text', content: content });
+            }
+
+            // 渲染
+            let html = '';
+            for (const part of parts) {
+                if (part.type === 'code') {
+                    html += '<pre><code>' + escapeHtml(part.content) + '</code></pre>';
+                } else {
+                    html += part.content
+                        .replace(/`([^`]+)`/g, '<code>$1</code>')
+                        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                        .replace(/\n/g, '<br>');
+                }
+            }
+
+            box.innerHTML += `<div class="msg ${type === 'ai' ? '' : 'user'}"><div class="avatar ${type}">${avatar}</div><div class="bubble">${html}</div></div>`;
+            scroll();
+        }
+
+        function addLoading() {
+            const box = document.getElementById('chatBox');
+            const id = 'ld-' + Date.now();
+            box.innerHTML += `<div class="msg" id="${id}"><div class="avatar ai">S</div><div class="bubble" style="color:#9ca3af">思考中...</div></div>`;
+            scroll();
+            return id;
+        }
+
+        function removeLoading(id) {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }
+
+        function scroll() {
+            const area = document.getElementById('chatArea');
+            area.scrollTop = area.scrollHeight;
+        }
+
+        document.getElementById('input').addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 180) + 'px';
+        });
+    </script>
+</body>
+</html>

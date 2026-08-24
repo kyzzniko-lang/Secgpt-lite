@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SecGPT-Lite v2 · 中文漏洞知识增强演示</title>
+<style>
+:root{--bg:#0b0f14;--panel:#11161d;--card:#151c26;--line:#233042;--txt:#dbe4f0;--dim:#7d8da3;
+--ft:#2dd4a7;--base:#f06a5d;--gold:#f5c451;--link:#6ab0f3}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:"Microsoft YaHei",system-ui,sans-serif;line-height:1.65}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 20px 80px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:14px;margin:10px 0 6px}
+h1{font-size:26px;letter-spacing:.5px}
+.badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:12px;border:1px solid var(--line);color:var(--dim)}
+.badge b{color:var(--ft)}
+.sub{color:var(--dim);font-size:13.5px;margin-bottom:18px}
+nav{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+nav button{background:var(--card);border:1px solid var(--line);color:var(--txt);padding:7px 18px;border-radius:8px;cursor:pointer;font-size:14px}
+nav button.on{border-color:var(--ft);color:var(--ft)}
+.tab{display:none}.tab.on{display:block}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{padding:3px 12px;border-radius:14px;font-size:12.5px;border:1px solid var(--line);color:var(--dim);cursor:pointer}
+.chip.on{border-color:var(--ft);color:var(--ft)}
+.cols{display:grid;grid-template-columns:300px 1fr;gap:16px}
+@media(max-width:860px){.cols{grid-template-columns:1fr}}
+.qlist{background:var(--panel);border:1px solid var(--line);border-radius:12px;max-height:640px;overflow:auto}
+.qitem{padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer;font-size:13px;color:var(--dim)}
+.qitem:hover{background:var(--card)}
+.qitem.on{background:var(--card);color:var(--txt);border-left:3px solid var(--ft)}
+.qitem .cat{font-size:11px;color:var(--ft);opacity:.85}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.stage h3{font-size:16px;margin-bottom:8px}
+.qtext{font-size:14.5px;color:var(--txt);background:var(--card);border-radius:8px;padding:12px 14px;margin-bottom:6px}
+.ref{font-size:12.5px;color:var(--dim);margin-bottom:14px;white-space:pre-wrap}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:860px){.vs{grid-template-columns:1fr}}
+.ans{border-radius:10px;padding:14px;border:1px solid var(--line);background:var(--card);min-height:200px}
+.ans h4{font-size:14px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.ans.ft h4{color:var(--ft)}.ans.base h4{color:var(--base)}
+.score{font-size:11px;padding:1px 8px;border-radius:10px;border:1px solid currentColor}
+.ans pre{white-space:pre-wrap;font-family:inherit;font-size:13.5px;color:var(--txt)}
+.note{grid-column:1/-1;font-size:12.5px;color:var(--gold);background:rgba(245,196,81,.07);border:1px solid rgba(245,196,81,.25);border-radius:8px;padding:8px 12px}
+.ctrl{display:flex;gap:10px;align-items:center;margin:14px 0 4px;flex-wrap:wrap}
+.ctrl button{background:var(--card);border:1px solid var(--ft);color:var(--ft);padding:6px 20px;border-radius:8px;cursor:pointer}
+.ctrl input{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:6px 10px;font-size:13px;width:260px}
+.mode{font-size:12px;color:var(--dim)}
+h2{font-size:19px;margin:6px 0 14px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin-bottom:26px}
+th,td{padding:8px 12px;border:1px solid var(--line);text-align:left}
+th{color:var(--dim);font-weight:normal;background:var(--card)}
+.win{color:var(--ft);font-weight:bold}
+.lose{color:var(--base)}
+.bar{height:8px;border-radius:4px;background:var(--line);position:relative;min-width:120px}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.bar.b-ft i{background:var(--ft)}.bar.b-base i{background:var(--base)}
+td .bar{display:inline-block;vertical-align:middle;margin-left:8px}
+.pill{display:inline-block;font-size:11px;padding:1px 8px;border-radius:8px;border:1px solid var(--line);color:var(--dim);margin:2px}
+.about p{font-size:14px;margin-bottom:12px;color:var(--txt)}
+.about code{background:var(--card);padding:1px 6px;border-radius:4px;font-size:12.5px;color:var(--ft)}
+.pipe{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap;margin-bottom:24px}
+.pnode{flex:1;min-width:180px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.pt{color:var(--ft);font-size:14px;margin-bottom:6px;font-weight:bold}
+.pd{font-size:12.5px;color:var(--dim);line-height:1.7}
+.pd em{color:var(--gold);font-style:normal;font-size:11.5px}
+.parr{align-self:center;color:var(--ft);font-size:18px}
+.evo{border-left:2px solid var(--line);margin:0 0 26px 8px;padding-left:18px}
+.ev{position:relative;margin-bottom:16px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.ev:before{content:"";position:absolute;left:-24px;top:16px;width:10px;height:10px;border-radius:50%;background:var(--ft)}
+.ev.fail:before{background:var(--base)}
+.ev.main{border-color:var(--ft)}
+.evh{display:flex;gap:12px;align-items:baseline;margin-bottom:6px}
+.evt{color:var(--ft);font-weight:bold;font-size:15px}
+.evd{color:var(--dim);font-size:12px}
+.evb{font-size:13px;color:var(--txt);line-height:1.8}
+.evb em{color:var(--gold);font-style:normal}
+footer{margin-top:40px;color:var(--dim);font-size:12.5px;border-top:1px solid var(--line);padding-top:14px}
+a{color:var(--link)}
+#typ-cur{display:inline-block;width:7px;height:15px;background:var(--ft);animation:blink 1s infinite;vertical-align:-2px}
+@keyframes blink{50%{opacity:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>SecGPT-Lite v2</h1>
+  <span class="badge">专家盲审 <b>8.08</b> / 10</span>
+  <span class="badge">漏洞细节 <b>+83%</b></span>
+  <span class="badge">题库 <b>129</b> 题</span>
+  <span class="badge">基座 Qwen3.8-27B · Apache 2.0</span>
+</header>
+<div class="sub">面向中文漏洞知识增强的领域微调与评测 —— 数据合成 → LoRA 微调 → 防泄漏评测 → Agent 级推理服务,全程可复现</div>
+
+<nav>
+  <button class="on" data-tab="arena">对比擂台</button>
+  <button data-tab="stats">成绩面板</button>
+  <button data-tab="about">关于项目</button>
+</nav>
+
+<!-- 对比擂台 -->
+<div class="tab on" id="tab-arena">
+  <div class="chips" id="chips"></div>
+  <div class="ctrl">
+    <button id="btn-play">▶ 播放对比</button>
+    <span class="mode">离线模式(真实历史答案回放)· <label><input type="checkbox" id="live" style="width:auto"> 直连模式</label></span>
+    <input id="endpoint" placeholder="直连端点 如 http://host:port/v1" style="display:none">
+  </div>
+  <div class="cols">
+    <div class="qlist" id="qlist"></div>
+    <div class="stage" id="stage">
+      <h3 id="st-title">← 选择一道题目开始</h3>
+      <div class="qtext" id="st-q" style="display:none"></div>
+      <div class="ref" id="st-ref" style="display:none"></div>
+      <div class="vs" style="display:none" id="st-vs">
+        <div class="ans ft"><h4>🛡 SecGPT 微调版 <span class="score" id="sc-ft"></span></h4><pre id="a-ft"></pre></div>
+        <div class="ans base"><h4>⚠ 基线 Qwen3.8-27B <span class="score" id="sc-base"></span></h4><pre id="a-base"></pre></div>
+        <div class="note" id="st-note" style="display:none"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 成绩面板 -->
+<div class="tab" id="tab-stats">
+  <h2>① 专家逐题盲审(83 题,最终裁决)</h2>
+  <table id="t-expert"></table>
+  <h2>② 度量反转:自动分 vs 专家分(项目的方法论核心)</h2>
+  <table id="t-metric"></table>
+  <h2>③ 引擎迁移与量化对照(关键词分,83 题)</h2>
+  <table id="t-engines"></table>
+  <h2>④ 扩充集首跑(FP8,46 题)</h2>
+  <table id="t-expanded"></table>
+</div>
+
+<!-- 关于 -->
+<div class="tab about" id="tab-about">
+  <h2>这是什么</h2>
+  <p>在免费国产算力(2×海光 DCU,断网环境)上 40 小时完成的领域大模型微调:让 Qwen3.8-27B 掌握通用预训练语料中<b>不存在的</b>中文漏洞库知识(PeiQi 686 篇)。评测题出自未参与训练的 holdout 文档,防泄漏检查 0 命中。</p>
+  <h2>数据与训练</h2>
+  <p>2667 条(PeiQi 合成 667 + 38.6 万大池精选 2000),LoRA r=32/α=64,cutoff 1024,3 epochs,约 8M token 梯度曝光——<b>小数据靶向注入</b>换来漏洞细节 +83%。</p>
+  <h2>演示模式</h2>
+  <p><b>离线模式</b>:回放真实历史评测答案(带打字机效果),零依赖永不掉线。<b>直连模式</b>:勾选后填入 vLLM 端点即可实时推理(<code>vllm serve --tool-call-parser qwen3_xml --reasoning-parser qwen3</code>)。</p>
+  <h2>全流程架构(40 小时闭环)</h2>
+  <div class="pipe">
+    <div class="pnode"><div class="pt">① 数据工程</div><div class="pd">PeiQi 686 篇 → 合成 667 条<br>38.6 万大池 → 精选 2000<br>二次清洗定稿 2667 条<br><em>12 篇 holdout 只出题不训练</em></div></div>
+    <div class="parr">→</div>
+    <div class="pnode"><div class="pt">② 训练</div><div class="pd">Qwen3.8-27B<br>LoRA r=32/α=64 · 3 epochs<br>2×海光 DCU · 4h12m<br><em>loss 0.50 → 0.42</em></div></div>
+    <div class="parr">→</div>
+    <div class="pnode"><div class="pt">③ 评测</div><div class="pd">83 题 + 46 题扩充<br>双轨评分:关键词/专家盲审<br>泄漏检查 0 命中<br><em>三轮度量修正</em></div></div>
+    <div class="parr">→</div>
+    <div class="pnode"><div class="pt">④ 服务</div><div class="pd">vLLM + FP8(28GB)<br>256K 上下文 · ~48 tok/s<br>工具调用 + 思考分离<br><em>OpenAI 兼容 API</em></div></div>
+  </div>
+  <h2>版本演进:v1 → v2.5</h2>
+  <div class="evo">
+    <div class="ev"><div class="evh"><span class="evt">v1.0</span><span class="evd">2026-03 · 原型探索</span></div>
+      <div class="evb"><b>架构</b>:Qwen2.5-3B + Prompt Engineering + BM25 检索原型<br><b>硬件</b>:本地 RTX 4060<br><b>结论</b>:纯提示工程无法注入领域知识,确立"必须微调"的方向</div></div>
+    <div class="ev fail"><div class="evh"><span class="evt">v1.5</span><span class="evd">2026-06 · 第一次微调(失败但有价值)</span></div>
+      <div class="evb"><b>架构</b>:QLoRA 4bit(r=16)+ BM25 RAG(63,520 条知识库)<br><b>硬件</b>:RTX 4060 · 14 小时<br><b>结果</b>:5 题人工评测 <span class="lose">32/35 持平</span><br><b>教训</b>:浅层问答数据 + cutoff 256 + 微型评测 = <em>测不出效果≠没效果</em>——这次失败直接定义了 v2 的全部设计</div></div>
+    <div class="ev main"><div class="evh"><span class="evt">v2.0</span><span class="evd">2026-08 · 领域知识注入(本项目主体)</span></div>
+      <div class="evb"><b>架构</b>:Qwen3.8-27B + LoRA r=32 + 深度数据工程<br><b>数据</b>:PeiQi 合成 667 + 大池精选 2000 = 2667 条,12 篇 holdout 防泄漏<br><b>评测</b>:83 题三分类,三轮度量修正 → 专家盲审 <span class="win">8.08 vs 6.61</span>,B 类 <span class="win">+83%</span><br><b>硬件</b>:国家超算互联网 2×海光 DCU(免费额度,断网环境)40 小时<br><b>服务</b>:手写 OpenAI 兼容中转站(流式/思考分离/双格式工具调用)</div></div>
+    <div class="ev"><div class="evh"><span class="evt">v2.5</span><span class="evd">2026-08 · 生产化迁移(本页所示)</span></div>
+      <div class="evb"><b>架构</b>:vLLM + FP8 量化(52GB→28GB,速度 +60%,256K 上下文)<br><b>验证</b>:张量级合并校验 + 三引擎对照(±2% 无损)<br><b>评测</b>:+46 题扩充(holdout 加深/外部零泄漏/鲁棒性)<br><b>工程</b>:累计 28 个坑全记录,全流程可复现,静态演示站上线</div></div>
+  </div>
+  <h2>更多</h2>
+  <p>完整代码 / 技术报告 / 28 坑踩坑实录:<a href="https://github.com/kyzzniko-lang/Secgpt-lite">GitHub · Secgpt-lite</a><br>
+  LoRA 适配器在线下载:<a href="https://modelscope.cn/models/kyzz666/SecGPT-Lite-v2-LoRA">ModelScope · SecGPT-Lite-v2-LoRA</a>(934MB,含合并脚本)</p>
+</div>
+
+<footer>SecGPT-Lite v2 · 应昊泽 · 仅用于安全研究与防御目的 · 基座与知识源均为 Apache 2.0 / 公开文库</footer>
+</div>
+
+<script src="demo_data.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let cur=null, cats=[...new Set(DEMO_DATA.map(d=>d.cat))];
+
+/* tabs */
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("on"));
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on"); $("tab-"+b.dataset.tab).classList.add("on");
+});
+
+/* chips + list */
+function renderChips(){
+  $("chips").innerHTML=`<span class="chip on" data-c="">全部 ${DEMO_DATA.length}</span>`+
+    cats.map(c=>`<span class="chip" data-c="${c}">${c} ${DEMO_DATA.filter(d=>d.cat===c).length}</span>`).join("");
+  $("chips").querySelectorAll(".chip").forEach(ch=>ch.onclick=()=>{
+    $("chips").querySelectorAll(".chip").forEach(x=>x.classList.remove("on"));
+    ch.classList.add("on"); renderList(ch.dataset.c);
+  });
+}
+function renderList(cat=""){
+  const items=DEMO_DATA.map((d,i)=>({d,i})).filter(x=>!cat||x.d.cat===cat);
+  $("qlist").innerHTML=items.map(x=>
+    `<div class="qitem" data-i="${x.i}"><span class="cat">${x.d.cat}</span><br>${x.d.q.slice(0,46)}…</div>`).join("");
+  $("qlist").querySelectorAll(".qitem").forEach(el=>el.onclick=()=>select(+el.dataset.i));
+}
+function select(i){
+  cur=DEMO_DATA[i];
+  $("qlist").querySelectorAll(".qitem").forEach(el=>el.classList.toggle("on",+el.dataset.i===i));
+  $("st-title").textContent="题目 #"+(i+1);
+  $("st-q").style.display="block"; $("st-q").textContent=cur.q;
+  $("st-ref").style.display=cur.ref?"block":"none"; $("st-ref").textContent="参考要点:"+cur.ref;
+  $("st-vs").style.display="grid";
+  $("a-ft").textContent=""; $("a-base").textContent="";
+  $("sc-ft").textContent=cur.expert?"盲审 "+cur.expert.ft:"";
+  $("sc-base").textContent=cur.expert?"盲审 "+cur.expert.base:"";
+  const note=$("st-note");
+  if(cur.expert){note.style.display="block";note.textContent="评委评语:"+cur.expert.note;}
+  else note.style.display="none";
+}
+
+/* 打字机回放(离线模式真实答案) */
+let timer=null;
+function play(){
+  if(!cur)return;
+  if(timer){clearInterval(timer);timer=null;}
+  const ft=cur.ft, base=cur.base;
+  let p1=0,p2=0;
+  $("a-ft").innerHTML='<span id="typ-cur"></span>'; $("a-base").innerHTML='<span id="typ-cur"></span>';
+  const setA=(el,txt,p)=>{el.innerHTML=esc(txt.slice(0,p))+'<span id="typ-cur"></span>'};
+  timer=setInterval(()=>{
+    let done=true;
+    if(p1<ft.length){p1+=3+Math.floor(Math.random()*5);setA($("a-ft"),ft,p1);done=false}
+    if(p2<base.length){p2+=3+Math.floor(Math.random()*4);setA($("a-base"),base,p2);done=false}
+    if(done){clearInterval(timer);timer=null;
+      $("a-ft").textContent=ft; $("a-base").textContent=base;}
+  },30);
+}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+$("btn-play").onclick=play;
+
+/* 直连模式 */
+$("live").onchange=e=>{
+  $("endpoint").style.display=e.target.checked?"inline-block":"none";
+  if(e.target.checked) play=playLive;
+};
+function playLive(){
+  if(!cur)return;
+  const ep=$("endpoint").value.replace(/\/+$/,"");
+  if(!ep){alert("请填直连端点");return}
+  $("a-ft").textContent="(直连推理中…)";
+  $("a-base").textContent="基线为离线历史答案:"+cur.base.slice(0,80)+"…";
+  fetch(ep+"/chat/completions",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({model:"qwen3.8-27b-sec",messages:[{role:"user",content:cur.q}],
+      max_tokens:1024,temperature:0.3,stream:true})})
+   .then(r=>{ if(!r.ok) throw new Error("HTTP "+r.status);
+     const rd=r.body.getReader(),dec=new TextDecoder(); let buf="",out="";
+     $("a-ft").textContent="";
+     return function pump(){return rd.read().then(({done,value})=>{
+       buf+=dec.decode(value||new Uint8Array(),{stream:true});
+       buf.split("\n").forEach(l=>{
+         if(!l.startsWith("data: ")||l==="data: [DONE]")return;
+         try{const d=JSON.parse(l.slice(6)).choices[0].delta||{};
+             out+=d.content||d.reasoning_content||""; $("a-ft").textContent=out;}catch(e){}
+       }); buf=buf.slice(buf.lastIndexOf("\n")+1);
+       if(done)return; return pump();})}();
+   })
+   .catch(e=>$("a-ft").textContent="直连失败:"+e.message+"\n(请检查端点与 vLLM 是否运行,或取消勾选回到离线模式)");
+}
+
+/* 成绩面板 */
+function bar(v,max,cls){return `<span class="bar ${cls}"><i style="width:${v/max*100}%"></i></span>`}
+(function(){
+  $("t-expert").innerHTML=`<tr><th>类别</th><th>基线</th><th></th><th>SecGPT</th><th></th><th>结论</th></tr>`+
+   STATS.expert.map(r=>{const m=Math.max(...STATS.expert.map(x=>Math.max(x[1],x[2])));
+    const win=r[2]>r[1];return `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${bar(r[1],m,"b-base")}</td>
+    <td class="${win?"win":"lose"}">${r[2]}</td><td>${bar(r[2],m,"b-ft")}</td>
+    <td>${win?(r[2]-r[1]>2?"大幅胜出":"略优"):"持平"}</td></tr>`}).join("");
+  $("t-metric").innerHTML=`<tr><th>评分体系</th><th>基线</th><th>SecGPT</th><th>胜者</th></tr>`+
+   STATS.metric.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td>
+   <td>${r[2]>r[1]?'<span class="win">SecGPT</span>':'<span class="lose">基线(篇幅偏置)</span>'}</td></tr>`).join("")+
+   `<tr><td colspan="4" style="color:var(--dim)">关键词制奖励 2000 字长答案;微调版 400 字精炼但事实密度高——安全实战中<b style="color:var(--gold)">真实细节才有价值</b>。这就是"测不出 ≠ 没效果"。</td></tr>`;
+  $("t-engines").innerHTML=`<tr><th>推理栈</th><th>关键词分</th><th></th></tr>`+
+   STATS.engines.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${bar(r[1],0.6,"b-ft")}</td></tr>`).join("")+
+   `<tr><td colspan="3" style="color:var(--dim)">合并产物跨引擎迁移无损(±2% 采样方差);FP8 量化无可测影响(52GB→28GB,速度 +60%)</td></tr>`;
+  $("t-expanded").innerHTML=`<tr><th>类别</th><th>得分</th><th></th><th>解读</th></tr>`+
+   [["B2·holdout加深",0.402,"换角度提问仍保持召回"],["D·外部零泄漏",0.488,"未训练知识无退化(带CVE编号)"],["R·鲁棒性改写",0.396,"行为特征反推可用,非纯背诵"]]
+   .map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${bar(r[1],0.6,"b-ft")}</td><td>${r[2]}</td></tr>`).join("");
+})();
+
+renderChips(); renderList();
+select(DEMO_DATA.findIndex(d=>d.expert&&d.q.includes("FLIR")&&d.cat.startsWith("B"))>=0?
+       DEMO_DATA.findIndex(d=>d.expert&&d.q.includes("FLIR")&&d.cat.startsWith("B")):0);
+</script>
+</body>
+</html>
