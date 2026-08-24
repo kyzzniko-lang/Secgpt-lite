@@ -146,7 +146,7 @@ a{color:var(--link)}
     <div class="parr">→</div>
     <div class="pnode"><div class="pt">② 训练</div><div class="pd">Qwen3.8-27B<br>LoRA r=32/α=64 · 3 epochs<br>2×海光 DCU · 4h12m<br><em>loss 0.50 → 0.42</em></div></div>
     <div class="parr">→</div>
-    <div class="pnode"><div class="pt">③ 评测</div><div class="pd">83 题 + 46 题扩充<br>双轨评分:关键词/专家盲审<br>泄漏检查 0 命中<br><em>三轮度量修正</em></div></div>
+    <div class="pnode"><div class="pt">③ 评测</div><div class="pd">83 题 + 46 题扩充<br>双轨评分:关键词/专家盲审<br>泄漏检查 0 命中<br><em>四轮度量修正</em></div></div>
     <div class="parr">→</div>
     <div class="pnode"><div class="pt">④ 服务</div><div class="pd">vLLM + FP8(28GB)<br>256K 上下文 · ~48 tok/s<br>工具调用 + 思考分离<br><em>OpenAI 兼容 API</em></div></div>
   </div>
@@ -157,9 +157,9 @@ a{color:var(--link)}
     <div class="ev fail"><div class="evh"><span class="evt">v1.5</span><span class="evd">2026-06 · 第一次微调(失败但有价值)</span></div>
       <div class="evb"><b>架构</b>:QLoRA 4bit(r=16)+ BM25 RAG(63,520 条知识库)<br><b>硬件</b>:RTX 4060 · 14 小时<br><b>结果</b>:5 题人工评测 <span class="lose">32/35 持平</span><br><b>教训</b>:浅层问答数据 + cutoff 256 + 微型评测 = <em>测不出效果≠没效果</em>——这次失败直接定义了 v2 的全部设计</div></div>
     <div class="ev main"><div class="evh"><span class="evt">v2.0</span><span class="evd">2026-08 · 领域知识注入(本项目主体)</span></div>
-      <div class="evb"><b>架构</b>:Qwen3.8-27B + LoRA r=32 + 深度数据工程<br><b>数据</b>:PeiQi 合成 667 + 大池精选 2000 = 2667 条,12 篇 holdout 防泄漏<br><b>评测</b>:83 题三分类,三轮度量修正 → 专家盲审 <span class="win">8.08 vs 6.61</span>,B 类 <span class="win">+83%</span><br><b>硬件</b>:国家超算互联网 2×海光 DCU(免费额度,断网环境)40 小时<br><b>服务</b>:手写 OpenAI 兼容中转站(流式/思考分离/双格式工具调用)</div></div>
+      <div class="evb"><b>架构</b>:Qwen3.8-27B + LoRA r=32 + 深度数据工程<br><b>数据</b>:PeiQi 合成 667 + 大池精选 2000 = 2667 条,12 篇 holdout 防泄漏<br><b>评测</b>:83 题三分类,度量修正×3 → 专家盲审 <span class="win">8.08 vs 6.61</span>,B 类 <span class="win">+83%</span><br><b>硬件</b>:国家超算互联网 2×海光 DCU(免费额度,断网环境)40 小时<br><b>服务</b>:手写 OpenAI 兼容中转站(流式/思考分离/双格式工具调用)</div></div>
     <div class="ev"><div class="evh"><span class="evt">v2.5</span><span class="evd">2026-08 · 生产化迁移(本页所示)</span></div>
-      <div class="evb"><b>架构</b>:vLLM + FP8 量化(52GB→28GB,速度 +60%,256K 上下文)<br><b>验证</b>:张量级合并校验 + 三引擎对照(±2% 无损)<br><b>评测</b>:+46 题扩充(holdout 加深/外部零泄漏/鲁棒性)<br><b>工程</b>:累计 28 个坑全记录,全流程可复现,静态演示站上线</div></div>
+      <div class="evb"><b>架构</b>:vLLM + FP8 量化(52GB→28GB,速度 +60%,256K 上下文)<br><b>验证</b>:张量级合并校验 + 三引擎对照(±2% 无损)<br><b>评测</b>:+46 题扩充(holdout 加深/外部零泄漏/鲁棒性)+ 第 4 轮度量修正(公式回退→离线重算)<br><b>工程</b>:累计 28 个坑全记录,全流程可复现,静态演示站上线</div></div>
   </div>
   <h2>更多</h2>
   <p>完整代码 / 技术报告 / 28 坑踩坑实录:<a href="https://github.com/kyzzniko-lang/Secgpt-lite">GitHub · Secgpt-lite</a><br>
