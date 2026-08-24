@@ -3,7 +3,7 @@
 ## 作者:kyzz(福建农林大学 网络工程专业)
 
 [![Model](https://img.shields.io/badge/模型-Qwen3.8--27B-blue)](https://modelscope.cn/models/Qwen/Qwen3.8-27B)
-[![Adapter](https://img.shields.io/badge/LoRA适配器-ModelScope%20下载-9c27b0)](https://modelscope.cn/models/kyzz666/SecGPT-Lite-v2-LoRA)
+[![Adapter](https://img.shields.io/badge/LoRA适配器-ModelScope%20下载-9c27b0)](https://modelscope.cn/models/kyzz666/SecGPT-Lite-v2.5-LoRA)
 [![Method](https://img.shields.io/badge/方法-LoRA%20r%3D32-green)]()
 [![Eval](https://img.shields.io/badge/专家盲审-8.08%2F10%20(%2B22%25)-orange)](docs/FINAL_EVAL_REPORT.md)
 [![License](https://img.shields.io/badge/License-Apache%202.0-green.svg)](LICENSE)
@@ -43,7 +43,7 @@
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│                     SecGPT-Lite v2 流水线                      │
+│                     SecGPT-Lite v2.5 流水线                     │
 ├──────────────────────────────────────────────────────────────┤
 │ 数据     PeiQi 漏洞库 686 篇 → API 合成 667 条(12 篇 holdout)  │
 │          + 38.6 万条大池 → 精选 2000 → 二次清洗 → 2667 条      │
@@ -72,7 +72,7 @@
 
 | 产物 | 说明 |
 |------|------|
-| LoRA adapter(934MB) | **[ModelScope 在线下载](https://modelscope.cn/models/kyzz666/SecGPT-Lite-v2-LoRA)**,含 README/合并脚本/防呆校验;基座 `Qwen/Qwen3.8-27B` |
+| LoRA adapter(934MB) | **[ModelScope 在线下载](https://modelscope.cn/models/kyzz666/SecGPT-Lite-v2.5-LoRA)**,含 README/合并脚本/防呆校验;基座 `Qwen/Qwen3.8-27B` |
 | 合并脚本 | `merge_lora.py`(含 adapter 静默失效防呆校验) |
 
 ### 复现训练(LLaMA-Factory)
